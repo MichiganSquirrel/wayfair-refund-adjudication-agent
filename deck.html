@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Refund Adjudication Agent — Wayfair Hackathon</title>
+<style>
+  :root{
+    --bg:#0b1220; --ink:#e7edf6; --muted:#93a4bd; --teal:#22d3ee; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --card:#13203b; --line:#23314e; --accent:#60a5fa;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .deck{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+  .slide{position:relative;min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;
+    justify-content:center;padding:7vh 8vw;gap:2.4vh;
+    background:radial-gradient(1200px 600px at 80% -10%, #16264a 0%, var(--bg) 55%)}
+  .kicker{color:var(--teal);text-transform:uppercase;letter-spacing:.2em;font-weight:800;font-size:2vmin;margin:0}
+  h1{font-size:7.6vmin;line-height:1.04;margin:.4vh 0;font-weight:850;letter-spacing:-.01em}
+  h2{font-size:5vmin;line-height:1.08;margin:0 0 1vh;font-weight:820;letter-spacing:-.01em}
+  p,li{font-size:2.7vmin;line-height:1.5;margin:.5vh 0;color:var(--ink)}
+  .sub{color:var(--muted);font-size:3vmin;font-weight:500}
+  .muted{color:var(--muted)}
+  .good{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)} .tl{color:var(--teal)}
+  b,strong{color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:2.4vh 2vw}
+  .grid{display:grid;gap:1.6vh 1.4vw}
+  .cols-2{grid-template-columns:1fr 1fr}
+  .cols-3{grid-template-columns:repeat(3,1fr)}
+  .flow{display:flex;align-items:stretch;gap:.6vw;flex-wrap:nowrap}
+  .flow .card{flex:1;display:flex;flex-direction:column;gap:.6vh}
+  .flow .arrow{align-self:center;color:var(--teal);font-size:4vmin;font-weight:800}
+  .tag{font-size:1.9vmin;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+  .chip{display:inline-block;background:#0e1b33;border:1px solid var(--line);border-radius:999px;
+    padding:.7vh 1.1vw;margin:.4vh .4vw 0 0;font-size:1.9vmin;color:var(--ink);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .trace{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:2vmin;line-height:1.6}
+  .pill{display:inline-block;padding:.3vh .8vw;border-radius:8px;font-weight:800;font-size:2vmin}
+  .pill.auto{background:rgba(52,211,153,.15);color:var(--green);border:1px solid rgba(52,211,153,.4)}
+  .pill.esc{background:rgba(251,191,36,.13);color:var(--amber);border:1px solid rgba(251,191,36,.4)}
+  .num{color:var(--teal);font-weight:850;font-variant-numeric:tabular-nums}
+  .pageno{position:absolute;bottom:3vh;right:3vw;color:var(--muted);font-size:1.8vmin;font-variant-numeric:tabular-nums}
+  .foot{position:absolute;bottom:3vh;left:8vw;color:var(--muted);font-size:1.9vmin}
+  .hint{position:fixed;bottom:1.4vh;left:50%;transform:translateX(-50%);color:#54637e;font-size:1.5vmin}
+  .barrow{font-size:3vmin}
+  table{width:100%;border-collapse:collapse;font-size:2.1vmin}
+  td,th{padding:.7vh .8vw;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-weight:700;font-size:1.8vmin;text-transform:uppercase;letter-spacing:.1em}
+  .right{text-align:right;font-variant-numeric:tabular-nums}
+  @media print{
+    html,body{height:auto;background:var(--bg)}
+    .deck{height:auto;overflow:visible;display:block;scroll-snap-type:none}
+    .slide{height:100vh;min-height:100vh;page-break-after:always;break-after:page}
+    .hint{display:none}
+    @page{size:1280px 720px;margin:0}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 — TITLE -->
+  <section class="slide">
+    <p class="kicker">Wayfair Hackathon · Customer Service × FinOps</p>
+    <h1>Refund Adjudication<br/>Agent</h1>
+    <p class="sub">An autonomous agent that resolves every refund claim — fair to the customer,
+      lowest cost to Wayfair — and escalates only what truly needs a human.</p>
+    <p class="muted" style="margin-top:2vh">Built on Subconscious <b>TIM</b> (tim-qwen3.6-27b) · client-side ReAct loop · in-process <b>MCP</b> tools</p>
+    <span class="pageno">1</span>
+  </section>
+
+  <!-- 2 — PROBLEM & THESIS -->
+  <section class="slide">
+    <p class="kicker">The problem</p>
+    <h2>22M customers · ~$12B revenue · every refund is a cost decision</h2>
+    <div class="grid cols-2" style="margin-top:1.5vh">
+      <div class="card"><p class="tag bad">✕ Wrong question</p><p style="font-size:3.4vmin"><b>"How much do we refund?"</b></p></div>
+      <div class="card"><p class="tag good">✓ Right question</p><p style="font-size:3.4vmin"><b>"What's fair to the customer <span class="tl">and</span> cheapest for Wayfair?"</b></p></div>
+    </div>
+    <p class="sub" style="margin-top:2vh">Wayfair sells bulky goods — <b>shipping an item back often costs more than the item.</b>
+      So "keep it + partial refund" can beat "full refund + return."</p>
+    <span class="pageno">2</span>
+  </section>
+
+  <!-- 3 — ARCHITECTURE -->
+  <section class="slide">
+    <p class="kicker">Architecture</p>
+    <h2>A brain, a loop it controls, and tools</h2>
+    <div class="flow" style="margin-top:1vh">
+      <div class="card"><span class="tag tl">Brain</span><b>Subconscious TIM</b><span class="muted">decides the next step &amp; the final verdict</span></div>
+      <span class="arrow">→</span>
+      <div class="card"><span class="tag tl">ReAct loop</span><b>Client-side</b><span class="muted">model emits JSON: <code>tool_call</code> | <code>final_answer</code></span></div>
+      <span class="arrow">→</span>
+      <div class="card"><span class="tag tl">Tools (MCP)</span><b>6, in-process</b><span class="muted">no network, no tunnel</span></div>
+      <span class="arrow">→</span>
+      <div class="card"><span class="tag tl">Data + Models</span><b>Mock backend</b><span class="muted">orders · customers · policy · scorecard · tree</span></div>
+    </div>
+    <div style="margin-top:1.5vh">
+      <span class="chip">get_order</span><span class="chip">get_customer_history</span><span class="chip">verify_image</span>
+      <span class="chip">assess_refund_risk</span><span class="chip">get_resolution_options</span><span class="chip">record_decision</span>
+    </div>
+    <p class="sub" style="margin-top:1.5vh">Subconscious has <b>no server-side tool-calling</b> — so we run the loop and the tools
+      ourselves. A small, explicit loop we control beats a black box.</p>
+    <span class="pageno">3</span>
+  </section>
+
+  <!-- 4 — HOW A DECISION IS MADE (SOP) -->
+  <section class="slide">
+    <p class="kicker">How a decision is made</p>
+    <h2>One procedure, four ways to stop and call a human</h2>
+    <div class="grid" style="grid-template-columns:1fr;gap:1.1vh;margin-top:1vh">
+      <p><span class="num">1.</span> Read the <b>order</b> + <b>customer history</b>.</p>
+      <p><span class="num">2.</span> <b>Conflict?</b> carrier says <i>delivered + signed</i> but customer says <i>never arrived</i> → <span class="pill esc">escalate</span></p>
+      <p><span class="num">3.</span> <b>Photo?</b> verify authenticity → if likely <i>AI-generated / edited</i> → <span class="pill esc">escalate</span></p>
+      <p><span class="num">4.</span> <b>Abuse risk?</b> score the customer → if <i>HIGH</i> → <span class="pill esc">escalate</span></p>
+      <p><span class="num">5.</span> <b>Resolve:</b> price every option, pick the cheapest fair one — or if over the $ cap → <span class="pill esc">escalate</span></p>
+      <p><span class="num">6.</span> <b>Log</b> every decision to the audit trail.</p>
+    </div>
+    <p class="sub" style="margin-top:1.2vh">Auto-resolve the clean, low-cost cases. <b>Humans see only what needs them.</b></p>
+    <span class="pageno">4</span>
+  </section>
+
+  <!-- 5 — THE DECISION ENGINE -->
+  <section class="slide">
+    <p class="kicker">How the AI scores it</p>
+    <h2>Explainable + learned + cost-aware</h2>
+    <div class="grid cols-3" style="margin-top:1vh">
+      <div class="card"><p class="tag tl">Abuse risk</p>
+        <p><b>Scorecard</b> — transparent points + plain-language reasons.</p>
+        <p><b>Decision tree</b> — a learned probability + its decision path.</p>
+        <p class="muted">Take the stricter of the two.</p></div>
+      <div class="card"><p class="tag tl">FinOps cost</p>
+        <p>Price each resolution: full refund · keep+partial · return · replace · credit.</p>
+        <p><b>Recommend the lowest-cost, customer-fair option.</b></p></div>
+      <div class="card"><p class="tag tl">Guardrails</p>
+        <p>$ auto-approve cap per category.</p>
+        <p>Idempotent per order — never double-refund.</p>
+        <p>Every step logged &amp; auditable.</p></div>
+    </div>
+    <p class="sub" style="margin-top:1.5vh">The scorecard says <i>why</i>; the tree catches <i>patterns</i>; the cost model picks the <i>cheapest fair</i> outcome.</p>
+    <span class="pageno">5</span>
+  </section>
+
+  <!-- 6 — DEMO 1: AUTO-RESOLVE / FINOPS WIN -->
+  <section class="slide">
+    <p class="kicker">Demo ① — Auto-resolve</p>
+    <h2>Cracked floor lamp → the FinOps win</h2>
+    <p class="trace muted">→ get_order · get_customer_history · verify_image <span class="good">AUTHENTIC</span> · assess_refund_risk <span class="good">LOW</span> · get_resolution_options</p>
+    <div class="grid cols-2" style="margin-top:1vh">
+      <div class="card">
+        <table>
+          <tr><th>Resolution</th><th class="right">Cost to Wayfair</th></tr>
+          <tr><td class="good"><b>Keep it + partial refund ◀</b></td><td class="right good"><b>$24</b></td></tr>
+          <tr><td>Store credit</td><td class="right">$49</td></tr>
+          <tr><td>Full refund</td><td class="right">$60</td></tr>
+          <tr><td>Replacement</td><td class="right">$107</td></tr>
+          <tr><td class="muted">Return + refund</td><td class="right muted">$146</td></tr>
+        </table>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:1.2vh">
+        <span class="pill auto">AUTO-RESOLVED</span>
+        <p style="font-size:3vmin"><b>$24 partial refund — customer keeps the lamp.</b></p>
+        <p class="muted">Returning an oversized lamp costs $85 in freight. Keep-it is <b class="tl">6× cheaper</b> — and easier for the customer.</p>
+      </div>
+    </div>
+    <p class="foot">Also auto: lost wall clock → <b>$18 replacement</b> (vs $28 refund).</p>
+    <span class="pageno">6</span>
+  </section>
+
+  <!-- 7 — DEMO 2: ESCALATIONS -->
+  <section class="slide">
+    <p class="kicker">Demo ② — Escalate</p>
+    <h2>Humans only for the hard cases</h2>
+    <div class="grid cols-2" style="margin-top:.5vh">
+      <div class="card"><p class="tag warn">Delivery conflict</p>
+        <p>Carrier: <b>delivered + signed</b>. Customer: <i>"never arrived."</i></p>
+        <p class="muted">Data conflict → human (possible porch theft / claim issue).</p></div>
+      <div class="card"><p class="tag warn">Fake photo</p>
+        <p>Forensics: <b class="bad">88% AI-generated</b>, no EXIF.</p>
+        <p class="muted">Won't auto-pay on fabricated evidence → human.</p></div>
+      <div class="card"><p class="tag warn">Abuse pattern</p>
+        <p>4 refunds/30d · 60% refund rate · 3 prior "never arrived."</p>
+        <p class="muted"><b>Photo was real</b> — pattern still escalates. Defense in depth.</p></div>
+      <div class="card"><p class="tag warn">Over the cap</p>
+        <p>$1,299 sofa &gt; $200 auto-approve cap.</p>
+        <p class="muted">Agent still pre-computes a <b>$519 keep-it</b> recommendation for the reviewer.</p></div>
+    </div>
+    <span class="pageno">7</span>
+  </section>
+
+  <!-- 8 — SELF-IMPROVING + CLOSE -->
+  <section class="slide">
+    <p class="kicker">It gets smarter</p>
+    <h2>Every decision feeds the model</h2>
+    <div class="flow" style="margin-top:1vh">
+      <div class="card"><b>decisions.jsonl</b><span class="muted">every verdict + human overrides = free labels</span></div>
+      <span class="arrow">→</span>
+      <div class="card"><b>DS retrains the tree</b><span class="muted">one Python script</span></div>
+      <span class="arrow">→</span>
+      <div class="card"><b>Regenerate one file</b><span class="muted">abuseTree.ts</span></div>
+      <span class="arrow">→</span>
+      <div class="card"><b>Agent code unchanged</b><span class="muted">drop-in model upgrade</span></div>
+    </div>
+    <h2 style="margin-top:3vh;font-size:4.4vmin">Fair to customers. <span class="good">Lowest cost</span> to Wayfair. <span class="tl">Smarter every day.</span></h2>
+    <p class="foot">Refund Adjudication Agent · Subconscious + MCP</p>
+    <span class="pageno">8</span>
+  </section>
+
+</div>
+<div class="hint">← / → or Space to navigate · press ⌘P → Save as PDF</div>
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  function go(n){ i = Math.max(0, Math.min(slides.length-1, n)); slides[i].scrollIntoView({behavior:'smooth'}); }
+  addEventListener('keydown', e => {
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){ e.preventDefault(); go(i+1); }
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); go(i-1); }
+    else if(e.key==='Home'){ go(0); } else if(e.key==='End'){ go(slides.length-1); }
+  });
+  // keep `i` in sync if the user scrolls manually
+  const obs = new IntersectionObserver(es => es.forEach(en => { if(en.isIntersecting) i = slides.indexOf(en.target); }), {threshold:.6});
+  slides.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
